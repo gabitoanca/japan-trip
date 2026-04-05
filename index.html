@@ -1,0 +1,974 @@
+
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Japan Travel Companion — Final</title>
+<style>
+:root{
+  --bg:#f3f4f7;
+  --card:rgba(255,255,255,.88);
+  --text:#111214;
+  --muted:#6b6e76;
+  --line:rgba(17,18,20,.08);
+  --blue:#0a66ff; --red:#ff453a; --yellow:#ffd60a;
+  --blue-soft:#edf4ff;
+  --green:#138a4f;
+  --green-soft:#edf8f1;
+  --orange:#b76800;
+  --orange-soft:#fff5e8;
+  --purple:#6d4aff;
+  --purple-soft:#f2edff;
+  --shadow:0 18px 50px rgba(17,18,20,.08);
+  --radius-xl:28px;
+  --radius-lg:22px;
+  --radius-md:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif}
+body{padding-bottom:130px}
+a{text-decoration:none;color:inherit}
+img{max-width:100%}
+.shell{max-width:1280px;margin:0 auto;padding:0 18px}
+.topbar{
+  position:sticky;top:0;z-index:50;
+  backdrop-filter:saturate(180%) blur(24px);
+  background:rgba(255,255,255,.72);
+  border-bottom:1px solid rgba(0,0,0,.06);
+}
+.topbar-inner{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:12px 18px;max-width:1280px;margin:0 auto;
+}
+.brand{font-weight:700;letter-spacing:-.02em}
+.hero{
+  padding:34px 0 14px;
+  background:
+    radial-gradient(60% 55% at 50% 0%, rgba(10,102,255,.16), transparent 62%),
+    radial-gradient(35% 30% at 80% 10%, rgba(109,74,255,.10), transparent 70%),
+    linear-gradient(180deg,#fcfcfd 0%,#f3f4f7 100%);
+}
+.hero h1{
+  margin:0;
+  font-size:clamp(34px,6vw,64px);
+  line-height:.95;
+  letter-spacing:-.055em;
+  text-align:center;
+}
+.hero p{
+  max-width:900px;
+  margin:16px auto 0;
+  font-size:clamp(17px,2.1vw,24px);
+  line-height:1.18;
+  color:var(--muted);
+  text-align:center;
+  letter-spacing:-.02em;
+}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:26px 0 18px}
+.kpi{
+  background:linear-gradient(180deg,rgba(255,255,255,.96) 0%,rgba(250,250,252,.90) 100%);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow);
+  padding:18px;
+}
+.kpi .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.kpi .value{margin-top:8px;font-size:28px;font-weight:700;letter-spacing:-.04em}
+.kpi .sub{margin-top:4px;font-size:13px;color:var(--muted)}
+.tabs-wrap{padding:0}
+.tabs{
+  display:flex;gap:8px;overflow:auto;padding:10px 18px calc(10px + env(safe-area-inset-bottom));
+  scrollbar-width:none;position:fixed;left:50%;transform:translateX(-50%);bottom:0;
+  width:min(1280px,100%);z-index:1000;background:rgba(255,255,255,.82);
+  backdrop-filter:blur(24px);border-top:1px solid var(--line);
+  box-shadow:0 -10px 30px rgba(17,18,20,.08);
+}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{
+  appearance:none;border:none;cursor:pointer;
+  background:rgba(255,255,255,.78);border:1px solid var(--line);color:var(--muted);backdrop-filter:blur(14px);
+  border-radius:999px;padding:10px 14px;font-size:14px;font-weight:600;white-space:nowrap;
+}
+.tabs button.active{background:linear-gradient(180deg,#17181c 0%,#0f1013 100%);color:#fff;border-color:#111}
+.view{display:none;padding:14px 0 0}
+.view.active{display:block}
+.hero-card,.section-card,.tile,.booking,.day-main,.place,.transport{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius-xl);
+  box-shadow:var(--shadow);
+}
+.hero-card{padding:24px;background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(249,250,252,.88) 100%)}
+.section-card{padding:22px}
+.section-head{margin-bottom:14px}
+.eyebrow{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.section-title{margin:6px 0 0;font-size:clamp(26px,4vw,42px);letter-spacing:-.045em;line-height:.98}
+.section-copy{margin:12px 0 0;color:var(--muted);font-size:16px;line-height:1.4}
+.grid2,.grid3{display:grid;grid-template-columns:1fr;gap:14px}
+.tile{padding:18px;border-radius:var(--radius-lg)}
+.tile h3,.booking h3,.day-main h3,.place h3{margin:0 0 8px;font-size:22px;letter-spacing:-.03em}
+.tile p,.booking p,.day-main p,.place p{margin:0;color:var(--muted);line-height:1.45}
+.badges,.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.badge,.action{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600;
+  border:1px solid transparent;
+}
+.badge.blue{background:#e6f0ff;color:#0040cc;border-color:#b3ccff}
+.badge.critical{background:#ffebe9;color:#d70015;border-color:#ffb3ad}
+.badge.highlight{background:#fff7cc;color:#7a5c00;border-color:#ffe066},.action.blue{background:var(--blue-soft);color:#0b57d0;border-color:#cfe1ff}
+.badge.green{background:var(--green-soft);color:var(--green);border-color:#ccefd9}
+.badge.orange{background:var(--orange-soft);color:var(--orange);border-color:#ffd8b1}
+.badge.purple{background:var(--purple-soft);color:var(--purple);border-color:#e1d2ff}
+.badge.neutral,.action.neutral{background:#f6f6f8;color:#4d4d52;border-color:#e5e5ea}
+.action{cursor:pointer}
+.action:hover{filter:brightness(.98);transform:translateY(-1px)}
+.card-list{display:grid;gap:14px}
+.booking,.day-main,.place,.transport{padding:18px;border-radius:var(--radius-lg)}
+.meta{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.4}
+.list{margin:12px 0 0;padding-left:18px}
+.list li{margin:7px 0;line-height:1.45}
+.inline-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.day-tabs,.area-tabs{
+  display:flex;gap:8px;overflow:auto;padding-bottom:4px;margin-bottom:14px;
+}
+.day-tabs button,.area-tabs button{
+  appearance:none;border:none;cursor:pointer;background:rgba(255,255,255,.78);border:1px solid var(--line);color:var(--muted);backdrop-filter:blur(14px);
+  border-radius:999px;padding:10px 14px;font-size:14px;font-weight:600;white-space:nowrap;
+}
+.day-tabs button.active,.area-tabs button.active{background:linear-gradient(180deg,#17181c 0%,#0f1013 100%);color:#fff;border-color:#111}
+.day-pane,.area-pane{display:none}
+.day-pane.active,.area-pane.active{display:block}
+.day-layout{display:grid;grid-template-columns:1fr;gap:14px}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+th{font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:.06em}
+.converter{
+  display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px
+}
+.converter input{
+  width:100%;padding:15px 16px;border-radius:16px;border:1px solid var(--line);
+  font-size:18px;background:#fff;color:var(--text)
+}
+.converter-output{
+  padding:18px;border-radius:20px;border:1px solid #d9e7ff;background:linear-gradient(180deg,#ffffff 0%,#f4f8ff 100%)
+}
+.converter-output .small{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.converter-output .big{margin-top:6px;font-size:34px;font-weight:700;letter-spacing:-.045em}
+.footer{
+  color:var(--muted);font-size:13px;text-align:center;padding:28px 0 18px
+}
+@media (min-width:760px){
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .grid2{grid-template-columns:1fr 1fr}
+  .grid3{grid-template-columns:1fr 1fr 1fr}
+  .inline-grid{grid-template-columns:1fr 1fr}
+  .converter{grid-template-columns:1fr .9fr}
+}
+@media (min-width:1080px){
+  .day-layout{grid-template-columns:1.15fr .85fr}
+}
+  #mapContainer{width:100%;height:70vh;min-height:500px;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow)}
+  .mapLegend{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+  .mapDot{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.78);border:1px solid var(--line);backdrop-filter:blur(12px)}
+  .leaflet-popup-content{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;font-size:14px;line-height:1.35}
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">Japan Travel Companion</div>
+      <div class="meta">Premium</div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="shell">
+      <h1>Japan Travel Companion</h1>
+      
+
+      <div class="kpis">
+        <div class="kpi"><div class="label">Resa</div><div class="value">7–21 apr</div><div class="sub">Tokyo · Hakone · Kyoto · Osaka · Tokyo</div></div>
+        <div class="kpi"><div class="label">Nätter</div><div class="value">12</div><div class="sub">4 + 2 + 5 + 1</div></div>
+        <div class="kpi"><div class="label">Aktiviteter</div><div class="value">3</div><div class="sub">USJ · Samurai · teamLab</div></div>
+        <div class="kpi">
+  <div class="label">JPY → SEK</div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">
+    <input id="heroYenInput" type="number" value="1000" style="width:120px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font-size:16px;background:#fff;color:var(--text)" />
+    <div style="font-size:22px;font-weight:700;letter-spacing:-.04em" id="heroSekOutput">58.00</div>
+  </div>
+  <div class="sub">Fast portal-kurs 1 JPY = 0.058 SEK</div>
+</div>
+      </div>
+
+      <div class="tabs-wrap">
+        <div class="tabs" id="topTabs">
+          <button class="active" data-view="overview">Översikt</button>
+          <button data-view="days">Dagar</button>
+          <button data-view="booked">Bokade aktiviteter</button>
+          <button data-view="transport">Transport</button>
+          <button data-view="stays">Hotell</button>
+          <button data-view="budget">Budget</button>
+          <button data-view="map">Karta</button>
+          <button data-view="guide">Guide</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="shell">
+    <section class="view active" id="view-overview">
+      <div class="grid2">
+        <div class="hero-card">
+          <div class="eyebrow">Idag</div>
+          <h2 class="section-title" id="todayTitle">Laddar</h2>
+          <p class="section-copy" id="todayText">Laddar dagens läge…</p>
+          <div class="badges">
+            <span class="badge blue" id="todayTripDay">Resdag</span>
+            <span class="badge green" id="todayTransport">Transport</span>
+            <span class="badge purple highlight" id="todayStatus">Status</span>
+          </div>
+          <div class="actions">
+            <a class="action blue" id="todayMap" target="_blank">Öppna karta</a>
+            <button class="action neutral" data-jump="days">Gå till dagen</button>
+            <button class="action neutral" data-jump="booked">Se bokningar</button>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="eyebrow">Dagens aktiviteter</div>
+          <div class="card-list" id="todayActivities"></div>
+        </div>
+      </div>
+
+      <div class="section-card" style="margin-top:14px">
+        <div class="section-head">
+          <div class="eyebrow">Timeline</div>
+          <h2 class="section-title">Resan baserat på faktiska nätter.</h2>
+          <p class="section-copy">Vistelser först. Transport därefter.</p>
+        </div>
+        <div class="grid2" id="segments"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-days">
+      <div class="section-card">
+        <div class="section-head">
+          <div class="eyebrow">Dagar</div>
+          <h2 class="section-title">En dag i taget.</h2>
+          <p class="section-copy">Alla bokade aktiviteter ligger nu inne på rätt dag. Varje dag har även transportbeslut med ungefärlig restid och gångtid.</p>
+        </div>
+        <div class="day-tabs" id="dayTabs"></div>
+        <div id="dayPanes"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-booked">
+      <div class="section-card">
+        <div class="section-head">
+          <div class="eyebrow">Aktiviteter</div>
+          <h2 class="section-title">Bokade aktiviteter.</h2>
+          <p class="section-copy">Samma aktiviteter syns även på rätt dag i Dagar-fliken.</p>
+        </div>
+        <div class="card-list" id="bookedList"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-transport">
+      <div class="grid2">
+        <div class="tile">
+          <h3>Flyg</h3>
+          <p>ANA tur och retur. Sittplatser bekräftade. Terminal för hemresa ska dubbelkollas nära avresa eftersom underlaget anger TBC.</p>
+          <div class="card-list" id="flightList"></div>
+        </div>
+        <div class="tile">
+          <h3>Tåg</h3>
+          <p>Alla bokade tågresor med seats, tider och boardinglogik.</p>
+          <div class="card-list" id="trainList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-stays">
+      <div class="section-card">
+        <div class="section-head">
+          <div class="eyebrow">Hotell</div>
+          <h2 class="section-title">Alla stay cards.</h2>
+        </div>
+        <div class="card-list" id="stayList"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-budget">
+      <div class="grid2">
+        <div class="section-card">
+          <div class="section-head">
+            <div class="eyebrow">Budget</div>
+            <h2 class="section-title">Senaste köpen inräknade.</h2>
+          </div>
+          <div class="table-wrap">
+            <table id="budgetTable"></table>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-head">
+            <div class="eyebrow">JPY → SEK</div>
+            <h2 class="section-title">Snabb omräkning.</h2>
+            <p class="section-copy">Fast portal-kurs: 1 JPY = 0.058 SEK</p>
+          </div>
+          <div class="converter">
+            <input id="yenInput" type="number" placeholder="Ange JPY" />
+            <div class="converter-output">
+              <div class="small">SEK</div>
+              <div class="big" id="sekOutput">0.00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="view" id="view-map">
+      <div class="section-card">
+        <div class="section-head">
+          <div class="eyebrow">Karta</div>
+          <h2 class="section-title">Besöksmål och bokningar.</h2>
+          <p class="section-copy">Alla hotell, bokade aktiviteter och extra stopp visas på kartan. Bokade aktiviteter markeras tydligare.</p>
+        </div>
+        <div class="mapLegend">
+          <span class="mapDot">🔴 Bokad aktivitet</span>
+          <span class="mapDot">🔵 Hotell</span>
+          <span class="mapDot">⚪ Övrigt stopp</span>
+        </div>
+        <div id="mapContainer"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-guide">
+      <div class="section-card">
+        <div class="section-head">
+          <div class="eyebrow">Guide</div>
+          <h2 class="section-title">Smultronställen och bra stopp.</h2>
+          <p class="section-copy">Fokuserad lista. Inte fyllnad.</p>
+        </div>
+        <div class="area-tabs" id="areaTabs"></div>
+        <div id="areaPanes"></div>
+      </div>
+    </section>
+
+    <div class="footer">Final. Kontrollerad för fungerande navigation, tabs, dagar, bokningar och budget.</div>
+  </div>
+
+<script>
+const data = {
+  trip: {
+    name: "Japan Family Trip",
+    start_date: "2026-04-07",
+    end_date: "2026-04-21",
+    nights_total: 12,
+    route: ["Tokyo","Hakone","Kyoto","Osaka (day trip)","Tokyo"]
+  },
+  flights: [
+    {
+      flight_number:"NH222",
+      date:"2026-04-07",
+      from:"Stockholm ARN",
+      to:"Tokyo Haneda HND",
+      departure_time:"10:30",
+      arrival_time:"07:15+1",
+      terminal_departure:"5",
+      class:"Economy S",
+      status:"Confirmed",
+      seats:["21K","22K","21H","22H"],
+      operational_note:"ARN: var där cirka 08:30–09:00."
+    },
+    {
+      flight_number:"NH221",
+      date:"2026-04-21",
+      from:"Tokyo Haneda HND",
+      to:"Stockholm ARN",
+      departure_time:"00:30",
+      arrival_time:"07:15",
+      terminal_departure:"TBC",
+      class:"Economy K",
+      status:"Confirmed",
+      seats:["22K","21K","22H","21H"],
+      operational_note:"Haneda: sikta på cirka 22:30–23:00 den 20 april."
+    }
+  ],
+  segments: [
+    {location:"Tokyo", nights:4, hotel:"The Centurion Classic Akasaka", details:"8–12 apr · storstad, Shibuya, Asakusa, Ueno"},
+    {location:"Hakone", nights:2, hotel:"Hotel Green Plaza Hakone", details:"12–14 apr · onsen, loop, natur"},
+    {location:"Kyoto", nights:5, hotel:"Richmond Hotel Premier Kyoto Shijo", details:"14–19 apr · Osaka dagstur, samurai, Arashiyama, Fushimi Inari"},
+    {location:"Tokyo", nights:1, hotel:"DoubleTree by Hilton Tokyo Ariake", details:"19–20 apr · Odaiba, teamLab, hemresa"}
+  ],
+  stays: [
+    {city:"Tokyo", hotel:"The Centurion Classic Akasaka", check_in:"2026-04-08", check_out:"2026-04-12", nights:4, maps:"https://maps.google.com/?q=The+Centurion+Classic+Akasaka+Tokyo", phone:"+81 03 5545 5571"},
+    {city:"Hakone", hotel:"Hotel Green Plaza Hakone", check_in:"2026-04-12", check_out:"2026-04-14", nights:2, maps:"https://maps.google.com/?q=Hotel+Green+Plaza+Hakone", phone:"+81 460 84 8611"},
+    {city:"Kyoto", hotel:"Richmond Hotel Premier Kyoto Shijo", check_in:"2026-04-14", check_out:"2026-04-19", nights:5, maps:"https://maps.google.com/?q=Richmond+Hotel+Premier+Kyoto+Shijo", phone:"+81 75 585 5730"},
+    {city:"Tokyo", hotel:"DoubleTree by Hilton Tokyo Ariake", check_in:"2026-04-19", check_out:"2026-04-20", nights:1, maps:"https://maps.google.com/?q=DoubleTree+by+Hilton+Tokyo+Ariake", phone:"+81 3 6426 0390"}
+  ],
+  trains: [
+    {name:"Romancecar Hakone 21", date:"2026-04-12", route:"Shinjuku → Hakone-Yumoto", time:"13:20–14:48", seats:"Car 7 · 14A 14B 14C 14D", price_jpy:3460, boarding:["12:30 station","12:45 Car 7","13:10 boarding","13:20 avgång"]},
+    {name:"Hikari 641", date:"2026-04-14", route:"Odawara → Kyoto", time:"12:07–14:12", seats:"Car 12 · 7D 7E 8D 8E", price_jpy:35680, boarding:["11:20 station","11:45 Car 12","11:55 boarding","12:07 avgång"]},
+    {name:"Nozomi 250", date:"2026-04-19", route:"Kyoto → Tokyo", time:"11:30–13:45", seats:"Car 5 · 8D 8E 9D 9E", price_jpy:41900, boarding:["10:45 station","11:10 Car 5","11:15 boarding","11:30 avgång"]}
+  ],
+  booked_activities: [
+    {name:"Universal Express Pass 4", date:"2026-04-15", city:"Osaka", title:"USJ Express Pass", amount_jpy:67200, time:"13:40–14:40 Super Nintendo World · 13:40–14:10 Mine Cart Madness", maps:"https://maps.google.com/?q=Universal+Studios+Japan", notes:["Critical window","Arrive at Nintendo World around 13:20"]},
+    {name:"SAMURAI NINJA MUSEUM KYOTO With Experience - Basic Ticket", date:"2026-04-16", city:"Kyoto", title:"Samurai Experience", amount_jpy:12540, time:"10:30", maps:"https://maps.google.com/?q=109+Horinoue-cho+Nakagyo+Kyoto", notes:["Address: 109 Horinoue-cho, Nakagyo-ku, Kyoto","09:45 leave hotel","10:20 check-in buffer"]},
+    {name:"teamLab Planets Tokyo", date:"2026-04-20", city:"Tokyo", title:"teamLab", amount_jpy:13800, time:"13:30–14:00 entry", maps:"https://maps.google.com/?q=teamLab+Planets+Tokyo", notes:["Arrive within ticket window","Time is entry window, not stay duration"]}
+  ],
+  days: [
+    {
+      date:"2026-04-08", city:"Tokyo", title:"Arrival + Ginza",
+      summary:"Arrival 07:15, transfer to hotel, lunch nära hotellet och lätt shopping i Ginza.",
+      maps:"https://maps.google.com/?q=Ginza+Six+Tokyo",
+      transport:{badge:"🚕 Taxi", route:"HND → hotell → Ginza", method:"Taxi recommended", duration:"ca 25–35 min från HND, sedan kort city transfer", walk:"minimal", note:"Låg belastning första dagen och nära Akasaka."},
+      plan:["Arrival 07:15","Transfer to hotel","Lunch near hotel","Itoya Ginza","Ginza Six","Dinner"],
+      extras:[
+        ["Itoya Ginza","Flaggskeppsbutik för stationery och japanska skolartiklar.","https://maps.google.com/?q=Itoya+Ginza"],
+        ["Ginza Six","Största shoppingmålet i Ginza.","https://maps.google.com/?q=Ginza+Six+Tokyo"]
+      ],
+      booked:[]
+    },
+    {
+      date:"2026-04-09", city:"Tokyo", title:"Shibuya & Harajuku",
+      summary:"Meiji Shrine, Harajuku, lunch, Shibuya, Shibuya Sky, dinner.",
+      maps:"https://maps.google.com/?q=Meiji+Shrine",
+      transport:{badge:"🚕 Taxi", route:"Akasaka → Meiji / Harajuku / Shibuya", method:"Taxi recommended", duration:"ca 10–20 min", walk:"minimal", note:"Low-friction city day."},
+      plan:["Meiji Shrine","Harajuku","Lunch","Shibuya","Shibuya Sky","Dinner"],
+      extras:[
+        ["Yoyogi Park","Bra reset mellan tempel och city.","https://maps.google.com/?q=Yoyogi+Park"],
+        ["Kiddy Land Harajuku","Rolig butik för barn i samma område.","https://maps.google.com/?q=Kiddy+Land+Harajuku"],
+        ["Uobei Shibuya","Snabb och barnvänlig sushi efter Shibuya.","https://maps.google.com/?q=Uobei+Shibuya"]
+      ],
+      booked:[]
+    },
+    {
+      date:"2026-04-10", city:"Tokyo", title:"Ueno",
+      summary:"Ueno Park, Science Museum, lunch och fri eftermiddag.",
+      maps:"https://maps.google.com/?q=Ueno+Park",
+      transport:{badge:"⚖️ Optional", route:"Akasaka → Ueno", method:"Taxi or train", duration:"ca 15–25 min taxi / 18–22 min train", walk:"5–8 min from station", note:"Lugnare dag med jämn belastning."},
+      plan:["Ueno Park","National Museum of Nature and Science","Lunch","Fri eftermiddag"],
+      extras:[
+        ["National Museum of Nature and Science","Bra familjemuseum i Ueno-zonen.","https://maps.google.com/?q=National+Museum+of+Nature+and+Science+Tokyo"],
+        ["Ueno Zoo","Extra barnaktivitet om energin finns.","https://maps.google.com/?q=Ueno+Zoo"]
+      ],
+      booked:[]
+    },
+    {
+      date:"2026-04-11", city:"Tokyo", title:"Asakusa + Capyba",
+      summary:"Capyba Café 10:30, därefter Senso-ji, Nakamise och lugn eftermiddag i Asakusa.",
+      maps:"https://maps.google.com/?q=Cafe+Capyba+Asakusa",
+      transport:{badge:"🚕 Taxi", route:"Akasaka → Asakusa", method:"Taxi recommended", duration:"ca 20–30 min", walk:"5–8 min in area", note:"Samlar Capyba och Asakusa i samma område."},
+      plan:["Capyba Café 10:30","Senso-ji","Nakamise Street","Lunch","Send luggage (Takkyubin)"],
+      extras:[
+        ["Cafe Capyba Asakusa","Bokad aktivitet · Confirmation # P6NSQT · 4 personer.","https://maps.google.com/?q=Cafe+Capyba+Asakusa"],
+        ["Kappabashi Kitchen Town","Se plast-sushi och unika köksbutiker utan kostnad.","https://maps.google.com/?q=Kappabashi+Tokyo"],
+        ["Asakusa Culture Tourist Information Center","Bra utsiktspunkt om ni vill lägga till något lätt.","https://maps.google.com/?q=Asakusa+Culture+Tourist+Information+Center"]
+      ],
+      booked:["Capyba Café 10:30"]
+    },
+    {
+      date:"2026-04-12", city:"Hakone", title:"Transfer",
+      summary:"Romancecar, check-in, onsen, dinner.",
+      maps:"https://maps.google.com/?q=Hakone-Yumoto+Station",
+      transport:{badge:"🚕 Taxi", route:"Hotel → Shinjuku / Hakone-Yumoto → hotel", method:"Taxi + booked train", duration:"Akasaka to Shinjuku ca 15–25 min", walk:"Odakyu movement extra", note:"Taxi safest on train day."},
+      plan:["Romancecar","Check-in","Onsen","Dinner"],
+      extras:[
+        ["Hotel Green Plaza Hakone","Kvällens huvudupplevelse är hotellet självt.","https://maps.google.com/?q=Hotel+Green+Plaza+Hakone"]
+      ],
+      booked:[]
+    },
+    {
+      date:"2026-04-13", city:"Hakone", title:"Hakone Loop",
+      summary:"Ropeway, Lake Ashi, lunch, Open Air Museum.",
+      maps:"https://maps.google.com/?q=Hakone+Open+Air+Museum",
+      transport:{badge:"🔀 Hybrid", route:"Local Hakone transport", method:"Hakone Loop + taxi if needed", duration:"varies", walk:"varies", note:"Keep this day flexible."},
+      plan:["Ropeway","Lake Ashi","Lunch","Open Air Museum"],
+      extras:[
+        ["Hakone Ropeway","Visuellt starkaste delen av loopen.","https://maps.google.com/?q=Hakone+Ropeway"],
+        ["Lake Ashi","Scenic stop vid bra väder.","https://maps.google.com/?q=Lake+Ashi"],
+        ["Bakery & Table Hakone","Bra paus om ni bryter upp loopen.","https://maps.google.com/?q=Bakery+and+Table+Hakone"]
+      ],
+      booked:[]
+    },
+    {
+      date:"2026-04-14", city:"Kyoto", title:"Transfer",
+      summary:"Shinkansen, check-in, Gion walk.",
+      maps:"https://maps.google.com/?q=Kyoto+Station",
+      transport:{badge:"🚕 Taxi", route:"Hotel → Odawara Station / Kyoto Station → hotel", method:"Taxi recommended around station legs", duration:"Hakone hotel to Odawara ca 35–50 min", walk:"minimal", note:"Best before Hikari 641."},
+      plan:["Shinkansen","Check-in","Gion walk"],
+      extras:[
+        ["Gion District","Bra första kväll i Kyoto.","https://maps.google.com/?q=Gion+Kyoto"],
+        ["Pontocho Alley","Alternativ kvällspromenad med mer restaurangkänsla.","https://maps.google.com/?q=Pontocho+Kyoto"]
+      ],
+      booked:[]
+    },
+    {
+      date:"2026-04-15", city:"Osaka", title:"Universal Studios Japan",
+      summary:"Early entry, Nintendo World, lunch, rides, return Kyoto.",
+      maps:"https://maps.google.com/?q=Universal+Studios+Japan",
+      transport:{badge:"🚇 Train", route:"Richmond Kyoto Shijo → USJ", method:"Rail recommended", duration:"ca 65–80 min total", walk:"7 min to station + 5 min from Universal City", note:"Taxi inefficient on this route."},
+      plan:["Early entry","Nintendo World","Lunch","Rides","Return Kyoto"],
+      extras:[
+        ["Super Nintendo World","Det tydligaste fokuset i parken.","https://maps.google.com/?q=Super+Nintendo+World"],
+        ["Wizarding World of Harry Potter","Sekundärt fokus om tid och energi finns.","https://maps.google.com/?q=The+Wizarding+World+of+Harry+Potter+USJ"]
+      ],
+      booked:["Universal Express Pass 4"]
+    },
+    {
+      date:"2026-04-16", city:"Kyoto", title:"City day",
+      summary:"Samurai Museum, Nishiki Market, shopping, dinner.",
+      maps:"https://maps.google.com/?q=Samurai+and+Ninja+Museum+Kyoto",
+      transport:{badge:"🚶 Walk", route:"Richmond Kyoto Shijo → Samurai Museum / Nishiki", method:"Walk", duration:"ca 15–20 min", walk:"entire route on foot", note:"Best done walking."},
+      plan:["Samurai Museum","Nishiki Market","Shopping","Dinner"],
+      extras:[
+        ["Samurai & Ninja Museum Kyoto","10:30 booking · 109 Horinoue-cho · visa upp i tid. Interaktivt med rustningar och kaststjärnor.","https://maps.google.com/?q=109+Horinoue-cho+Nakagyo+Kyoto"],
+        ["Nishiki Market","Bra lunch och japanska snacks.","https://maps.google.com/?q=Nishiki+Market"],
+        ["Kyoto International Manga Museum","Bra alternativ om ni vill ha mer inomhus.","https://maps.google.com/?q=Kyoto+International+Manga+Museum"]
+      ],
+      booked:["Samurai Experience 10:30"]
+    },
+    {
+      date:"2026-04-17", city:"Kyoto", title:"Arashiyama",
+      summary:"Bamboo Grove, Monkey Park, lunch, walk.",
+      maps:"https://maps.google.com/?q=Arashiyama+Bamboo+Grove",
+      transport:{badge:"🚇 Train", route:"Richmond Kyoto Shijo → Arashiyama", method:"Rail recommended", duration:"ca 35–45 min", walk:"7 min to station + 8–12 min at Arashiyama", note:"Go early."},
+      plan:["Bamboo Grove","Monkey Park","Lunch","Walk"],
+      extras:[
+        ["Iwatayama Monkey Park","Rolig och konkret barnaktivitet.","https://maps.google.com/?q=Iwatayama+Monkey+Park"],
+        ["Tenryu-ji","Starkt tempel i samma område.","https://maps.google.com/?q=Tenryu-ji"],
+        ["% Arabica Kyoto Arashiyama","Bra kaffe och enkel paus.","https://maps.google.com/?q=%25+Arabica+Kyoto+Arashiyama"]
+      ],
+      booked:[]
+    },
+    {
+      date:"2026-04-18", city:"Kyoto", title:"Fushimi Inari",
+      summary:"Fushimi Inari, lunch, free time.",
+      maps:"https://maps.google.com/?q=Fushimi+Inari+Taisha",
+      transport:{badge:"🚇 Train", route:"Richmond Kyoto Shijo → Fushimi Inari", method:"Rail recommended", duration:"door-to-gate ca 25–35 min", walk:"7 min to station + 5 min at Inari", note:"Direct and simple."},
+      plan:["Fushimi Inari","Lunch","Free time"],
+      extras:[
+        ["Fushimi Inari Taisha","Huvudmålet den dagen.","https://maps.google.com/?q=Fushimi+Inari+Taisha"],
+        ["Kyoto Imperial Palace Park","Bra öppen yta om ni hellre vill ha lugnare tempo.","https://maps.google.com/?q=Kyoto+Imperial+Palace+Park"],
+        ["Weekenders Coffee","Bra citynära kaffestopp.","https://maps.google.com/?q=Weekenders+Coffee+Kyoto"]
+      ],
+      booked:[]
+    },
+    {
+      date:"2026-04-19", city:"Tokyo", title:"Return",
+      summary:"Shinkansen, check-in, Odaiba, dinner.",
+      maps:"https://maps.google.com/?q=Ariake+Tokyo",
+      transport:{badge:"🚕 Taxi", route:"Hotel → Kyoto Station / Tokyo Station → Ariake", method:"Taxi recommended around station legs", duration:"10–15 min to Kyoto Station by taxi", walk:"minimal", note:"Best with luggage and timing."},
+      plan:["Shinkansen","Check-in","Odaiba","Dinner"],
+      extras:[
+        ["Unicorn Gundam / Odaiba","Passar perfekt i Odaiba-zonen.","https://maps.google.com/?q=Unicorn+Gundam+Odaiba"],
+        ["Ariake Garden","Lätt kvällsalternativ nära hotellet.","https://maps.google.com/?q=Ariake+Garden"]
+      ],
+      booked:[]
+    },
+    {
+      date:"2026-04-20", city:"Tokyo", title:"Final day",
+      summary:"Free morning, lunch, teamLab, dinner, airport transfer.",
+      maps:"https://maps.google.com/?q=teamLab+Planets+Tokyo",
+      transport:{badge:"🚕 Taxi", route:"DoubleTree Ariake → teamLab → Haneda", method:"Taxi preferred", duration:"teamLab ca 5–10 min / Haneda ca 15–25 min", walk:"minimal", note:"Low friction on final day."},
+      plan:["Free morning","Lunch","teamLab","Dinner","Airport transfer"],
+      extras:[
+        ["teamLab Planets","13:30–14:00 entry window. Arrive within ticket window.","https://maps.google.com/?q=teamLab+Planets+Tokyo"],
+        ["Miraikan","Bra reservval i samma område.","https://maps.google.com/?q=Miraikan"],
+        ["Odaiba Seaside Park","Enkel promenad om vädret är bra.","https://maps.google.com/?q=Odaiba+Seaside+Park"]
+      ],
+      booked:["teamLab 13:30–14:00"]
+    }
+  ],
+  guide: {
+    Tokyo: [
+      ["Itoya Ginza","Flaggskeppsbutik för stationery och japanska skolartiklar.","https://maps.google.com/?q=Itoya+Ginza"],
+      ["Ginza Six","Största shoppingmålet i Ginza.","https://maps.google.com/?q=Ginza+Six+Tokyo"],
+      ["Daikanyama T-Site","Arkitektur, bokhandel, café och lugnare stadsrytm.","https://maps.google.com/?q=Daikanyama+T-Site"],
+      ["Fuglen Tokyo","Bra kaffe och lugn atmosfär.","https://maps.google.com/?q=Fuglen+Tokyo"],
+      ["Onibus Coffee Nakameguro","Specialkaffe i mindre skala.","https://maps.google.com/?q=Onibus+Coffee+Nakameguro"],
+      ["Tokyo National Museum","Starkt museumval.","https://maps.google.com/?q=Tokyo+National+Museum"],
+      ["Yoyogi Park","Bra reset mitt i stadstempo.","https://maps.google.com/?q=Yoyogi+Park"]
+    ],
+    Hakone: [
+      ["Hakone Open Air Museum","Bästa familjevänliga stoppet i området.","https://maps.google.com/?q=Hakone+Open+Air+Museum"],
+      ["Hakone Ropeway","Visuell upplevelse om vädret är klart.","https://maps.google.com/?q=Hakone+Ropeway"],
+      ["Bakery & Table Hakone","Fotbad och café i samma stopp.","https://maps.google.com/?q=Bakery+and+Table+Hakone"],
+      ["Amazake Chaya","Historiskt tehus med karaktär.","https://maps.google.com/?q=Amazake+Chaya"]
+    ],
+    Kyoto: [
+      ["Pontocho Alley","Smal gränd med restauranger längs floden.","https://maps.google.com/?q=Pontocho+Kyoto"],
+      ["% Arabica Kyoto Higashiyama","Ikoniskt kaffestopp.","https://maps.google.com/?q=%25+Arabica+Kyoto+Higashiyama"],
+      ["Weekenders Coffee","Litet men bra och lokal känsla.","https://maps.google.com/?q=Weekenders+Coffee+Kyoto"],
+      ["Kiyomizu-dera","Värt det endast tidigt.","https://maps.google.com/?q=Kiyomizu-dera"],
+      ["Maruyama Park","Bra paus med barn.","https://maps.google.com/?q=Maruyama+Park"]
+    ],
+    Osaka: [
+      ["Universal Studios Japan","Huvudupplevelsen.","https://maps.google.com/?q=Universal+Studios+Japan"],
+      ["Shinsekai","Retromiljö med mer karaktär.","https://maps.google.com/?q=Shinsekai+Osaka"],
+      ["Kuromon Market","Bra street food-stopp.","https://maps.google.com/?q=Kuromon+Market"],
+      ["Umeda Sky Building","Bra utsikt kvällstid.","https://maps.google.com/?q=Umeda+Sky+Building"]
+    ]
+  },
+  budget: [
+    ["Centurion Akasaka", 13370.00],
+    ["Green Plaza Hakone", 7030.00],
+    ["Richmond Kyoto", 10358.00],
+    ["DoubleTree Ariake", 5470.00],
+    ["Romancecar", 200.68],
+    ["Hikari 641", 2069.44],
+    ["Nozomi 250", 2430.20],
+    ["Flights", 33084.00],
+    ["Samurai Experience", 727.32],
+    ["USJ Express Pass", 3897.60],
+    ["teamLab", 800.40]
+  ]
+};
+
+function moneySEK(n){ return n.toLocaleString('sv-SE',{minimumFractionDigits:0, maximumFractionDigits:2}); }
+
+const totalBudget = data.budget.reduce((sum,row)=>sum+row[1],0);
+
+document.querySelectorAll('#topTabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#topTabs button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-'+btn.dataset.view).classList.add('active');
+    if(btn.dataset.view === 'map'){
+      initMap();
+      setTimeout(()=>{
+        if(travelMap){
+          travelMap.invalidateSize();
+          if(allMarkers.length){
+            const group = L.featureGroup(allMarkers);
+            travelMap.fitBounds(group.getBounds(), {padding:[40,40]});
+          }
+        }
+      }, 200);
+    }
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+});
+
+const heroYenInput = document.getElementById('heroYenInput');
+const heroSekOutput = document.getElementById('heroSekOutput');
+function updateHeroSek(){
+  const yen = parseFloat(heroYenInput.value || '0');
+  heroSekOutput.textContent = (yen*0.058).toLocaleString('sv-SE',{minimumFractionDigits:2, maximumFractionDigits:2});
+}
+if(heroYenInput){
+  heroYenInput.addEventListener('input', updateHeroSek);
+  updateHeroSek();
+}
+document.querySelectorAll('[data-jump]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const view = btn.dataset.jump;
+    document.querySelector(`#topTabs button[data-view="${view}"]`).click();
+  });
+});
+
+const today = new Date();
+const key = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+let activeDay = data.days[0];
+for (const d of data.days){ if (d.date <= key) activeDay = d; }
+
+document.getElementById('todayTitle').textContent = `${activeDay.city} · ${activeDay.title}`;
+document.getElementById('todayText').textContent = activeDay.summary;
+document.getElementById('todayMap').href = activeDay.maps;
+document.getElementById('todayTripDay').textContent = `Resdag ${data.days.findIndex(d=>d.date===activeDay.date)+1}`;
+document.getElementById('todayTransport').textContent = activeDay.transport.badge;
+document.getElementById('todayStatus').textContent = activeDay.booked.length ? "Bokning idag" : "Ingen bokning idag";
+
+document.getElementById('todayActivities').innerHTML = activeDay.plan.map(item=>`
+  <div class="place">
+    <h3>${item}</h3>
+    <p>${activeDay.booked.some(b => item.includes(b.split(' ')[0])) ? 'Bokad aktivitet' : 'Dagens plan'}</p>
+  </div>
+`).join('');
+
+document.getElementById('segments').innerHTML = data.segments.map(s=>`
+  <div class="tile">
+    <h3>${s.location} · ${s.nights} natt${s.nights>1?'er':''}</h3>
+    <p>${s.details}</p>
+    <div class="badges"><span class="badge neutral">${s.hotel}</span></div>
+  </div>
+`).join('');
+
+const dayTabs = document.getElementById('dayTabs');
+const dayPanes = document.getElementById('dayPanes');
+data.days.forEach((d,i)=>{
+  const btn = document.createElement('button');
+  btn.textContent = `${d.date.slice(5)} · ${d.city}`;
+  btn.dataset.day = `day-${i}`;
+  if(i===0) btn.classList.add('active');
+  dayTabs.appendChild(btn);
+
+  const pane = document.createElement('div');
+  pane.className = `day-pane ${i===0?'active':''}`;
+  pane.id = `day-${i}`;
+  pane.innerHTML = `
+    <div class="day-layout">
+      <div class="day-main">
+        <h3>${d.date} · ${d.city} · ${d.title}</h3>
+        <p>${d.summary}</p>
+        <div class="badges">
+          <span class="badge blue">${d.transport.badge}</span>
+          ${d.booked.map(b=>`<span class="badge purple highlight">${b}</span>`).join('')}
+        </div>
+        <div class="actions">
+          <a class="action blue" target="_blank" href="${d.maps}">Öppna karta</a>
+        </div>
+        <ul class="list">${d.plan.map(x=>`<li>${x}</li>`).join('')}</ul>
+      </div>
+
+      <div class="inline-grid">
+        <div class="transport">
+          <h3>Transport</h3>
+          <p><strong>${d.transport.route}</strong></p>
+          <div class="meta">${d.transport.method}</div>
+          <ul class="list">
+            <li>Restid: ${d.transport.duration}</li>
+            <li>Gångtid: ${d.transport.walk}</li>
+            <li>${d.transport.note}</li>
+          </ul>
+        </div>
+        <div class="transport">
+          <h3>Extra stopp</h3>
+          ${d.extras.map(x=>`
+            <div class="place" style="margin-top:10px">
+              <h3>${x[0]}</h3>
+              <p>${x[1]}</p>
+              <div class="actions"><a class="action neutral" target="_blank" href="${x[2]}">Google Maps</a></div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+  dayPanes.appendChild(pane);
+});
+document.querySelectorAll('#dayTabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#dayTabs button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.day-pane').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.day).classList.add('active');
+  });
+});
+
+document.getElementById('bookedList').innerHTML = data.booked_activities.map(a=>`
+  <div class="booking">
+    <h3>${a.title}</h3>
+    <p>${a.name}</p>
+    <div class="badges">
+      <span class="badge purple highlight">${a.date}</span>
+      <span class="badge blue">${a.city}</span>
+      <span class="badge green">¥${a.amount_jpy.toLocaleString('en-US')}</span>
+    </div>
+    <ul class="list">
+      <li>${a.time}</li>
+      ${a.notes.map(n=>`<li>${n}</li>`).join('')}
+    </ul>
+    <div class="actions"><a class="action neutral" target="_blank" href="${a.maps}">Google Maps</a></div>
+  </div>
+`).join('');
+
+document.getElementById('flightList').innerHTML = data.flights.map(f=>`
+  <div class="booking">
+    <h3>${f.flight_number}</h3>
+    <p>${f.from} → ${f.to}</p>
+    <div class="meta">${f.date} · ${f.departure_time} → ${f.arrival_time} · Terminal ${f.terminal_departure}</div>
+    <div class="badges">
+      <span class="badge neutral">${f.class}</span>
+      <span class="badge green">${f.status}</span>
+    </div>
+    <ul class="list">
+      <li>Säten: ${f.seats.join(', ')}</li>
+      <li>${f.operational_note}</li>
+    </ul>
+  </div>
+`).join('');
+
+document.getElementById('trainList').innerHTML = data.trains.map(t=>`
+  <div class="booking">
+    <h3>${t.name}</h3>
+    <p>${t.route}</p>
+    <div class="meta">${t.date} · ${t.time}</div>
+    <div class="badges"><span class="badge blue">${t.seats}</span><span class="badge green">¥${t.price_jpy.toLocaleString('en-US')}</span></div>
+    <ul class="list">${t.boarding.map(b=>`<li>${b}</li>`).join('')}</ul>
+  </div>
+`).join('');
+
+document.getElementById('stayList').innerHTML = data.stays.map(s=>`
+  <div class="hotel">
+    <h3>${s.hotel}</h3>
+    <p>${s.city}</p>
+    <div class="meta">${s.check_in} → ${s.check_out} · ${s.nights} nätter</div>
+    <div class="actions">
+      <a class="action neutral" target="_blank" href="${s.maps}">Google Maps</a>
+      <a class="action neutral" href="tel:${s.phone.replace(/\s+/g,'')}">Ring</a>
+    </div>
+  </div>
+`).join('');
+
+const budgetTable = document.getElementById('budgetTable');
+budgetTable.innerHTML = `
+  <tr><th>Post</th><th>SEK</th></tr>
+  ${data.budget.map(row=>`<tr><td>${row[0]}</td><td>${moneySEK(row[1])}</td></tr>`).join('')}
+  <tr><th>Total</th><th>${moneySEK(totalBudget)}</th></tr>
+`;
+
+const areaTabs = document.getElementById('areaTabs');
+const areaPanes = document.getElementById('areaPanes');
+Object.keys(data.guide).forEach((area,i)=>{
+  const btn = document.createElement('button');
+  btn.textContent = area;
+  btn.dataset.area = area;
+  if(i===0) btn.classList.add('active');
+  areaTabs.appendChild(btn);
+
+  const pane = document.createElement('div');
+  pane.className = `area-pane ${i===0?'active':''}`;
+  pane.id = `area-${area}`;
+  pane.innerHTML = data.guide[area].map(x=>`
+    <div class="place">
+      <h3>${x[0]}</h3>
+      <p>${x[1]}</p>
+      <div class="actions"><a class="action neutral" target="_blank" href="${x[2]}">Google Maps</a></div>
+    </div>
+  `).join('');
+  areaPanes.appendChild(pane);
+});
+document.querySelectorAll('#areaTabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#areaTabs button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.area-pane').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(`area-${btn.dataset.area}`).classList.add('active');
+  });
+});
+
+const yenInput = document.getElementById('yenInput');
+const sekOutput = document.getElementById('sekOutput');
+const rate = 0.058;
+function updateSek(){
+  const yen = parseFloat(yenInput.value || '0');
+  sekOutput.textContent = (yen*rate).toLocaleString('sv-SE',{minimumFractionDigits:2, maximumFractionDigits:2});
+}
+yenInput.addEventListener('input', updateSek);
+updateSek();
+</script>
+
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+let travelMap;
+let allMarkers = [];
+
+function initMap(){
+  const mapEl = document.getElementById('mapContainer');
+  if(!mapEl || typeof L === 'undefined') return;
+  if(travelMap) return;
+
+  travelMap = L.map('mapContainer', {scrollWheelZoom:true}).setView([35.68, 139.76], 5);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap'
+  }).addTo(travelMap);
+
+  const blueIcon = new L.Icon({
+    iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
+    shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+    iconSize: [25,41], iconAnchor:[12,41], popupAnchor:[1,-34], shadowSize:[41,41]
+  });
+  const redIcon = new L.Icon({
+    iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png',
+    shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+    iconSize: [25,41], iconAnchor:[12,41], popupAnchor:[1,-34], shadowSize:[41,41]
+  });
+  const greyIcon = new L.Icon({
+    iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-grey.png',
+    shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+    iconSize: [25,41], iconAnchor:[12,41], popupAnchor:[1,-34], shadowSize:[41,41]
+  });
+
+  const coords = {
+    "The Centurion Classic Akasaka":[35.6749,139.7365],
+    "Hotel Green Plaza Hakone":[35.2428,139.0233],
+    "Richmond Hotel Premier Kyoto Shijo":[35.0037,135.7594],
+    "DoubleTree by Hilton Tokyo Ariake":[35.6396,139.7922],
+    "USJ Express Pass":[34.6654,135.4323],
+    "Universal Studios Japan":[34.6654,135.4323],
+    "Samurai Experience":[35.0086,135.7624],
+    "teamLab":[35.6491,139.7906],
+    "Hie Shrine":[35.6738,139.7394],
+    "Tokyo Midtown":[35.6654,139.7311],
+    "Yoyogi Park":[35.6717,139.6949],
+    "Kiddy Land Harajuku":[35.6698,139.7054],
+    "Uobei Shibuya":[35.6608,139.6990],
+    "Kappabashi Kitchen Town":[35.7136,139.7904],
+    "Asakusa Culture Tourist Information Center":[35.7100,139.7966],
+    "National Museum of Nature and Science":[35.7162,139.7766],
+    "Ueno Zoo":[35.7167,139.7714],
+    "Hakone Ropeway":[35.2457,139.0196],
+    "Lake Ashi":[35.2035,139.0249],
+    "Bakery & Table Hakone":[35.2028,139.0254],
+    "Gion District":[35.0037,135.7788],
+    "Pontocho Alley":[35.0054,135.7707],
+    "Super Nintendo World":[34.6652,135.4327],
+    "Wizarding World of Harry Potter":[34.6656,135.4312],
+    "Nishiki Market":[35.0050,135.7640],
+    "Kyoto International Manga Museum":[35.0109,135.7597],
+    "Iwatayama Monkey Park":[35.0094,135.6691],
+    "Tenryu-ji":[35.0157,135.6739],
+    "% Arabica Kyoto Arashiyama":[35.0130,135.6762],
+    "Fushimi Inari Taisha":[34.9671,135.7727],
+    "Kyoto Imperial Palace Park":[35.0253,135.7621],
+    "Weekenders Coffee":[35.0040,135.7580],
+    "Unicorn Gundam / Odaiba":[35.6251,139.7756],
+    "Ariake Garden":[35.6376,139.7905],
+    "Daikanyama T-Site":[35.6482,139.7026],
+    "Fuglen Tokyo":[35.6571,139.6948],
+    "Onibus Coffee Nakameguro":[35.6443,139.6994],
+    "Tokyo National Museum":[35.7188,139.7765],
+    "Hakone Open Air Museum":[35.2519,139.0444],
+    "Amazake Chaya":[35.1916,139.0371],
+    "% Arabica Kyoto Higashiyama":[34.9993,135.7803],
+    "Kiyomizu-dera":[34.9949,135.7850],
+    "Maruyama Park":[35.0039,135.7787],
+    "Shinsekai":[34.6525,135.5063],
+    "Kuromon Market":[34.6654,135.5065],
+    "Umeda Sky Building":[34.7055,135.4890]
+  };
+
+  function addPoint(title, subtitle, type, link){
+    const ll = coords[title];
+    if(!ll) return;
+    const icon = type === 'booked' ? redIcon : (type === 'hotel' ? blueIcon : greyIcon);
+    const marker = L.marker(ll, {icon}).addTo(travelMap).bindPopup(
+      '<strong>' + title + '</strong><br>' + subtitle + '<br><a href="' + link + '" target="_blank">Öppna karta</a>'
+    );
+    allMarkers.push(marker);
+  }
+
+  data.stays.forEach(s => addPoint(s.hotel, s.city + ' · Hotell', 'hotel', s.maps));
+  data.booked_activities.forEach(a => addPoint(a.title || a.name, a.date + ' · Bokad aktivitet', 'booked', a.maps));
+  data.days.forEach(d => (d.extras || []).forEach(x => addPoint(x[0], d.city + ' · Extra stopp', 'extra', x[2])));
+  Object.keys(data.guide).forEach(area => data.guide[area].forEach(x => addPoint(x[0], area + ' · Guide', 'extra', x[2])));
+
+  if(allMarkers.length){
+    const group = L.featureGroup(allMarkers);
+    travelMap.fitBounds(group.getBounds(), {padding:[40,40]});
+  }
+}
+</script>
+</body>
+</html>
